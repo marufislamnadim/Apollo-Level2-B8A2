@@ -23,7 +23,7 @@ export const initDB = async () => {
       title TEXT NOT NULL,
       description TEXT NOT NULL,
       category VARCHAR(255) NOT NULL,
-      date VARCHAR(20) NOT NULL,
+      date DATE NOT NULL,
       location TEXT NOT NULL,
       total_seats INT  NOT NULL CHECK (total_seats > 0),
       available_seats INT  NOT NULL CHECK (available_seats >= 0 AND available_seats <= total_seats),

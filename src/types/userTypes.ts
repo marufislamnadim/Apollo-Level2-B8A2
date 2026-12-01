@@ -1,4 +1,4 @@
-export type Role = "organizer" | "organizer";
+export type Role = "organizer" | "attendee";
 
 export const USER_ROLES = {
   attendee: "attendee",
