@@ -22,7 +22,7 @@ const registerUserInDB = async (payload: signupPayload) => {
   const result = await pool.query(
     `
         INSERT INTO users (name, email, password, role)
-        VALUES ($1, $2, $3, COALESCE($4, 'attendee')) RETURNING id, name, role, created_at;
+        VALUES ($1, $2, $3, COALESCE($4, 'attendee')) RETURNING id, name, email, role, created_at, updated_at;
         `,
     [name, email, hashPassword, role],
   );
@@ -60,6 +60,8 @@ const logInUserInDB = async (payload: loginPayload) => {
   });
 
   delete user.rows[0].password;
+  delete user.rows[0].created_at;
+  delete user.rows[0].updated_at;
   return { accessToken, user: user.rows[0] };
 };
 
