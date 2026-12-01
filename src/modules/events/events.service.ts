@@ -1,4 +1,5 @@
 import { pool } from "../../config/db";
+import modifiedDate from "../../types/dateModifier";
 import type {
   InputPayload,
   UpdateEventData,
@@ -170,7 +171,9 @@ const updateEventFromDB = async (
 
     updateData.available_seats = updateData.total_seats - sold;
   }
-
+  if (updateData.date !== undefined) {
+    updateData.date = modifiedDate(updateData.date);
+  }
   // Step 6: Build dynamic UPDATE query
   const updateFields = Object.keys(updateData);
 
