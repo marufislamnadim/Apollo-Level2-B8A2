@@ -1,22 +1,17 @@
 import bcrypt from "bcryptjs";
 import { pool } from "../../config/db";
-import type { InputPayload } from "./events.interface";
-
-
+import type {
+  InputPayload,
+  UpdateEventData,
+  UpdatePayload,
+} from "./events.interface";
 
 const createEventIntoDB = async (
   payLoad: InputPayload,
-  organizerId: number
+  organizerId: number,
 ) => {
-  const {
-    title,
-    description,
-    category,
-    date,
-    location,
-    total_seats,
-    price
-  } = payLoad;
+  const { title, description, category, date, location, total_seats, price } =
+    payLoad;
 
   const result = await pool.query(
     `
@@ -36,85 +31,180 @@ const createEventIntoDB = async (
       total_seats,
       total_seats,
       price,
-      organizerId
-    ]
+      organizerId,
+    ],
   );
 
   return result;
 };
 
-const getAllEventsFromDB = async ()=>{
-    const result = await pool.query(`
+const getAllEventsFromDB = async () => {
+  const result = await pool.query(`
             SELECT * FROM events; 
             `);
-    return result
-}
+  return result;
+};
 
 const getSingleEventFromDB = async (id: string) => {
-  const eventResult = await pool.query(
-    `SELECT * FROM events WHERE id = $1`,
-    [id]
-  );
+  const eventResult = await pool.query(`SELECT * FROM events WHERE id = $1`, [
+    id,
+  ]);
 
   if (eventResult.rows.length === 0) {
     return null;
   }
 
   const event = eventResult.rows[0];
-  console.log(event)
+  console.log(event);
 
   const organizerResult = await pool.query(
     `SELECT id, name, email FROM users WHERE id = $1`,
-    [event.organizer_id]
+    [event.organizer_id],
   );
 
   const organizer = organizerResult.rows[0];
-//   console.log(organizer)
+  //   console.log(organizer)
   const eventWithOrganizer = {
-    id:event.id,
-    title:event.title,
-    description:event.description,
-    category:event.category,
-    date:event.date,
-    location:event.location,
-    total_seats:event.total_seats,
-    available_seats:event.available_seats,
-    price:event.price,
-    organizer_id:event.organizer_id,
+    id: event.id,
+    title: event.title,
+    description: event.description,
+    category: event.category,
+    date: event.date,
+    location: event.location,
+    total_seats: event.total_seats,
+    available_seats: event.available_seats,
+    price: event.price,
+    organizer_id: event.organizer_id,
     organizer: organizer,
-    created_at:event.created_at,
-    updated_at:event.updated_at
+    created_at: event.created_at,
+    updated_at: event.updated_at,
   };
-  console.log(eventWithOrganizer)
+  console.log(eventWithOrganizer);
 
   return [eventWithOrganizer];
 };
-// const updateUserFromDB = async (payLoad:PutUser, id:string)=>{
-//     const {name, is_active} = payLoad;
-//     const result = await pool.query(`
-//         UPDATE users
-//         SET 
-//         name = COALESCE($1, name),
-//         is_active = COALESCE($2, is_active),
-//         updated_at = NOW()
-//         WHERE id = $3 RETURNING *
-//         `,[name ?? null, is_active  ?? null, id]);
-//         return result;
-//     }
-    
+
+const updateEventFromDB = async (
+  payload: UpdatePayload,
+  id: string,
+  organizerId: number,
+) => {
+  // Step 1: Create a copy of the payload
+  const updateData: UpdateEventData = { ...payload };
+
+  // Step 2: Check whether the event exists
+  const eventResult = await pool.query(
+    `SELECT id, organizer_id FROM events WHERE id = $1`,
+    [id],
+  );
+
+  if (eventResult.rows.length === 0) {
+    throw Object.assign(new Error("Event not found"), {
+      statusCode: 404,
+    });
+  }
+
+  // Step 3: Check event ownership
+  if (Number(eventResult.rows[0].organizer_id) !== Number(organizerId)) {
+    throw Object.assign(new Error("You are not the owner of this event"), {
+      statusCode: 403,
+    });
+  }
+
+  // Step 4: Validate request body
+  const allowedFields: (keyof UpdatePayload)[] = [
+    "title",
+    "description",
+    "category",
+    "date",
+    "location",
+    "total_seats",
+    "price",
+  ];
+
+  const fields = Object.keys(updateData);
+
+  if (fields.length === 0) {
+    throw Object.assign(new Error("Request body cannot be empty"), {
+      statusCode: 400,
+    });
+  }
+
+  const invalidFields = fields.filter(
+    (field) => !allowedFields.includes(field as keyof UpdatePayload),
+  );
+
+  if (invalidFields.length > 0) {
+    throw Object.assign(new Error("Invalid update fields"), {
+      statusCode: 400,
+    });
+  }
+
+  // Step 5: Handle seat adjustment
+  if (updateData.total_seats !== undefined) {
+    if (
+      !Number.isInteger(updateData.total_seats) ||
+      updateData.total_seats <= 0
+    ) {
+      throw Object.assign(new Error("Invalid total_seats value"), {
+        statusCode: 400,
+      });
+    }
+
+    const bookingResult = await pool.query(
+      `SELECT COALESCE(SUM(tickets_booked), 0) AS sold
+       FROM bookings
+       WHERE event_id = $1 AND status = 'confirmed'`,
+      [id],
+    );
+
+    const sold = Number(bookingResult.rows[0].sold);
+
+    if (updateData.total_seats < sold) {
+      throw Object.assign(
+        new Error(
+          `Total seats cannot be less than ${sold} confirmed tickets sold`,
+        ),
+        { statusCode: 400 },
+      );
+    }
+
+    updateData.available_seats = updateData.total_seats - sold;
+  }
+
+  // Step 6: Build dynamic UPDATE query
+  const updateFields = Object.keys(updateData);
+
+  const setClause = updateFields
+    .map((field, index) => `${field} = $${index + 1}`)
+    .join(", ");
+
+  const values = Object.values(updateData);
+
+  const result = await pool.query(
+    `UPDATE events
+     SET ${setClause}, updated_at = NOW()
+     WHERE id = $${values.length + 1}
+     RETURNING *`,
+    [...values, id],
+  );
+
+  return result;
+};
+
 // const deleteUserFromDB = async (id:string)=>{
 //         const result = await pool.query(`
 //             DELETE from users
-//             WHERE id = $1 
+//             WHERE id = $1
 //             `,[id]);
 //         return result;
 // }
 
 export const eventService = {
-    createEventIntoDB,
-    getAllEventsFromDB,
-    getSingleEventFromDB,
-//     updateUserFromDB,
-//     deleteUserFromDB
-// 
-}
+  createEventIntoDB,
+  getAllEventsFromDB,
+  getSingleEventFromDB,
+  updateEventFromDB,
+  //     deleteUserFromDB
+  //
+};

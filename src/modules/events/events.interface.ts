@@ -16,3 +16,8 @@ export interface UpdatePayload {
     total_seats?:number;
     price?:number;
 }
+
+
+export type UpdateEventData = UpdatePayload & {
+  available_seats?: number;
+};

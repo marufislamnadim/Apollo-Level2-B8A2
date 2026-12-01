@@ -76,32 +76,38 @@ const getSingleEvent = async (req: Request, res: Response) => {
     }
 }
 
-// const updateUser =  async (req:Request, res: Response)=>{
-//     try {
-//         const {id}= req.params;
-//         const result = await userService.updateUserFromDB(req.body, id as string)
 
-//         if(result.rowCount ===0){
-//             res.status(404).json({
-//             success:true,
-//             message:"User not found",
-//          })
-//         }
+const updateEvent = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    if (!req.user) {
+  return res.status(401).json({
+    success: false,
+    message: "Unauthorized access",
+  });
+}
+    const organizerId = Number(req.user.id);
 
-//         res.status(202).json({
-//             success:true,
-//             message:"User updated successfully",
-//             data: result.rows[0],
-//         })
+    const result = await eventService.updateEventFromDB(
+      req.body,
+      id as string,
+      organizerId
+    );
 
-//     } catch (error:any) {
-//         res.status(503).json({
-//         success:false,
-//         message:error?.message,
-//         error: error,
-//         });
-//     }
-// }
+    return res.status(200).json({
+      success: true,
+      message: "Event updated successfully",
+      data: result.rows[0] ,
+    });
+
+  } catch (error: any) {
+    return res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || "Something went wrong",
+    });
+  }
+};
+
 
 // const deleteUser =  async (req:Request, res: Response)=>{
 //     try {
@@ -132,6 +138,6 @@ export const eventController = {
   createEvent,
   getAllEvents,
   getSingleEvent,
-  // updateUser,
+  updateEvent,
   // deleteUser
 };

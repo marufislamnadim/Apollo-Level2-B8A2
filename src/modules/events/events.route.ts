@@ -13,8 +13,8 @@ const router = Router();
 router.post('/', auth(USER_ROLES.organizer), eventController.createEvent);
 router.get('/', eventController.getAllEvents); 
 router.get('/:id', eventController.getSingleEvent);
+router.patch('/:id', auth(USER_ROLES.organizer), eventController.updateEvent);
 // GET all user
-// router.put('/:id', eventController.updateUser);
 // router.delete('/:id', eventController.deleteUser)
 
 export const eventRouter = router;
