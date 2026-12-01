@@ -31,33 +31,34 @@ const makeBooking = async (req: Request, res: Response) => {
 };
 
 
-// const getBookingsByUser = async (req: Request, res: Response) => {
-//     try {
-//         // const id= req.params.id;
-//         const {id}= req.params;
-//         const result = await eventService.getSingleEventFromDB(id as string);
-//         // console.log(result)
 
-//         if(result?.length ===0){
-//             res.status(404).json({
-//             success:false,
-//             message:"Event not found",
-//          })
-//         }
+const getBookingsByUser = async (req: Request, res: Response) => {
+  try {
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized",
+      });
+    }
 
-//         res.status(200).json({
-//         success:true,
-//         message:"Event retrived successfully",
-//         data: result,
-//   });
-//     } catch (error:any) {
-//         res.status(500).json({
-//         success:false,
-//         message:error?.message,
-//         error: error,
-//         });
-//     }
-// }
+    const result = await bookingsService.getBookingsByUserFromDB(
+      Number(req.user.id)
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Bookings retrieved successfully",
+      data: result,
+    });
+
+  } catch (error: any) {
+    return res.status(500).json({
+      success: false,
+      message: error?.message || "Internal server error",
+    });
+  }
+};
+
 
 // const cancelBooking =  async (req:Request, res: Response)=>{
 //     try {
@@ -87,6 +88,6 @@ const makeBooking = async (req: Request, res: Response) => {
 
 export const bookingsController = {
   makeBooking,
-  //   getBookingsByUser,
+  getBookingsByUser,
   //   cancelBooking,
 };

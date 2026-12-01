@@ -6,7 +6,7 @@ import { bookingsController } from "./bookings.controller";
 const router = Router();
 
 router.post('/', auth(USER_ROLES.organizer, USER_ROLES.attendee), bookingsController.makeBooking);
-// router.get('/:id', eventController.getSingleEvent);
+router.get('/', auth(USER_ROLES.organizer, USER_ROLES.attendee), bookingsController.getBookingsByUser);
 // router.patch('/:id', auth(USER_ROLES.organizer), eventController.updateEvent);
 
 

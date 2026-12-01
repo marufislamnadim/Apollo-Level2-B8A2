@@ -53,44 +53,44 @@ const result = await pool.query(
 };
 
 
-// const getBookingsByUserFromDB = async (id: string) => {
-//   const eventResult = await pool.query(`SELECT * FROM events WHERE id = $1`, [
-//     id,
-//   ]);
 
-//   if (eventResult.rows.length === 0) {
-//     return null;
-//   }
+const getBookingsByUserFromDB = async (requisterId: number) => {
+  const result = await pool.query(
+    `SELECT
+       b.id,
+       b.tickets_booked,
+       b.total_price,
+       b.status,
+       b.created_at,
+       e.id AS event_id,
+       e.title,
+       e.date,
+       e.location
+     FROM bookings b
+     JOIN events e ON b.event_id = e.id
+     WHERE b.attendee_id = $1
+     ORDER BY b.created_at DESC`,
+    [requisterId],
+  );
 
-//   const event = eventResult.rows[0];
-//   console.log(event);
+  // Structure the response with nested event object
+  const sortedResult = result.rows.map((booking) => ({
+    id: booking.id,
+    event: {
+      id: booking.event_id,
+      title: booking.title,
+      date: booking.date,
+      location: booking.location,
+    },
+    tickets_booked: booking.tickets_booked,
+    total_price: booking.total_price,
+    status: booking.status,
+    created_at: booking.created_at,
+  }));
 
-//   const organizerResult = await pool.query(
-//     `SELECT id, name, email FROM users WHERE id = $1`,
-//     [event.organizer_id],
-//   );
+  return sortedResult;
+};
 
-//   const organizer = organizerResult.rows[0];
-//   //   console.log(organizer)
-//   const eventWithOrganizer = {
-//     id: event.id,
-//     title: event.title,
-//     description: event.description,
-//     category: event.category,
-//     date: event.date,
-//     location: event.location,
-//     total_seats: event.total_seats,
-//     available_seats: event.available_seats,
-//     price: event.price,
-//     organizer_id: event.organizer_id,
-//     organizer: organizer,
-//     created_at: event.created_at,
-//     updated_at: event.updated_at,
-//   };
-//   console.log(eventWithOrganizer);
-
-//   return [eventWithOrganizer];
-// };
 
 
 // const cancelBookingFromDB = async (id: string, organizerId: number) => {
@@ -139,6 +139,6 @@ const result = await pool.query(
 
 export const bookingsService = {
     makeBookingIntoDB,
-//   getBookingsByUserFromDB,
+  getBookingsByUserFromDB,
 //   cancelBookingFromDB
 };
