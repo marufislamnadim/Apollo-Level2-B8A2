@@ -30,8 +30,6 @@ const makeBooking = async (req: Request, res: Response) => {
   }
 };
 
-
-
 const getBookingsByUser = async (req: Request, res: Response) => {
   try {
     if (!req.user) {
@@ -60,34 +58,39 @@ const getBookingsByUser = async (req: Request, res: Response) => {
 };
 
 
-// const cancelBooking =  async (req:Request, res: Response)=>{
-//     try {
-//         const {id}= req.params;
-//         const result = await eventService.deleteUserFromDB(id as string, Number(req.user?.id));
-//         if(result.rowCount ===0){
-//             return  res.status(404).json({
-//             success:true,
-//             message:"Event not found",
-//          })
-//         }
+const cancelBooking = async (req: Request, res: Response) => {
+  try {
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized",
+      });
+    }
 
-//         res.status(202).json({
-//             success:true,
-//             message:"Event DELETED successfully",
-//         })
+    const { id } = req.params;
 
-//     } catch (error:any) {
-//         const statusCode = error.statusCode || 500;
-//         res.status(statusCode).json({
-//         success:false,
-//         message:error?.message ,
-//         error: error,
-//         });
-//     }
-// }
+    const result = await bookingsService.cancelBookingFromDB(
+      id as string,
+      Number(req.user.id)
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Booking cancelled successfully",
+      data: result.rows[0],
+    });
+
+  } catch (error: any) {
+    return res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || "Internal server error",
+    });
+  }
+};
+
 
 export const bookingsController = {
   makeBooking,
   getBookingsByUser,
-  //   cancelBooking,
+  cancelBooking,
 };

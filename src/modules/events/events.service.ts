@@ -1,4 +1,3 @@
-import bcrypt from "bcryptjs";
 import { pool } from "../../config/db";
 import type {
   InputPayload,
@@ -193,7 +192,6 @@ const updateEventFromDB = async (
 };
 
 const deleteUserFromDB = async (id: string, organizerId: number) => {
-
   const eventResult = await pool.query(
     `SELECT id, organizer_id FROM events WHERE id = $1`,
     [id],
@@ -205,14 +203,12 @@ const deleteUserFromDB = async (id: string, organizerId: number) => {
     });
   }
 
-
   if (Number(eventResult.rows[0].organizer_id) !== Number(organizerId)) {
     throw Object.assign(new Error("You are not the owner of this event"), {
       statusCode: 403,
     });
   }
 
- 
   const bookingResult = await pool.query(
     `SELECT id FROM bookings
      WHERE event_id = $1 AND status = 'confirmed'
@@ -227,7 +223,6 @@ const deleteUserFromDB = async (id: string, organizerId: number) => {
     );
   }
 
-
   const result = await pool.query(
     `DELETE FROM events WHERE id = $1 RETURNING *`,
     [id],
@@ -241,5 +236,5 @@ export const eventService = {
   getAllEventsFromDB,
   getSingleEventFromDB,
   updateEventFromDB,
-  deleteUserFromDB
+  deleteUserFromDB,
 };

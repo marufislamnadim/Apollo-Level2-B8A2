@@ -53,7 +53,6 @@ const result = await pool.query(
 };
 
 
-
 const getBookingsByUserFromDB = async (requisterId: number) => {
   const result = await pool.query(
     `SELECT
@@ -92,53 +91,80 @@ const getBookingsByUserFromDB = async (requisterId: number) => {
 };
 
 
+const cancelBookingFromDB = async (id: string, requesterId: number) => {
+  if (!/^\d+$/.test(id) || Number(id) <= 0 || Number(id) > 2147483647) {
+    throw Object.assign(new Error("Invalid booking ID"), { statusCode: 400 });
+  }
 
-// const cancelBookingFromDB = async (id: string, organizerId: number) => {
+  const client = await pool.connect();
 
-//   const eventResult = await pool.query(
-//     `SELECT id, organizer_id FROM events WHERE id = $1`,
-//     [id],
-//   );
+  try {
+    await client.query("BEGIN");
 
-//   if (eventResult.rows.length === 0) {
-//     throw Object.assign(new Error("Event not found"), {
-//       statusCode: 404,
-//     });
-//   }
+    const bookingResult = await client.query(
+      `SELECT b.*, (e.date < CURRENT_DATE) AS has_passed
+       FROM bookings b
+       JOIN events e ON e.id = b.event_id
+       WHERE b.id = $1
+       FOR UPDATE OF b`,
+      [id]
+    );
 
+    if (bookingResult.rowCount === 0) {
+      throw Object.assign(new Error("Not found"), { statusCode: 404 });
+    }
 
-//   if (Number(eventResult.rows[0].organizer_id) !== Number(organizerId)) {
-//     throw Object.assign(new Error("You are not the owner of this event"), {
-//       statusCode: 403,
-//     });
-//   }
+    const booking = bookingResult.rows[0];
 
- 
-//   const bookingResult = await pool.query(
-//     `SELECT id FROM bookings
-//      WHERE event_id = $1 AND status = 'confirmed'
-//      LIMIT 1`,
-//     [id],
-//   );
+    if (Number(booking.attendee_id) !== Number(requesterId)) {
+      throw Object.assign(
+        new Error("You are not authorized to cancel this booking"),
+        { statusCode: 403 }
+      );
+    }
 
-//   if (bookingResult.rows.length > 0) {
-//     throw Object.assign(
-//       new Error("Cannot delete event because it has confirmed bookings"),
-//       { statusCode: 400 },
-//     );
-//   }
+    if (booking.status === "cancelled") {
+      throw Object.assign(
+        new Error("Conflict"),
+        { statusCode: 409 }
+      );
+    }
 
+    if (booking.has_passed) {
+      throw Object.assign(
+        new Error("a booking cannot be cancel after the event has started"),
+        { statusCode: 400 }
+      );
+    }
 
-//   const result = await pool.query(
-//     `DELETE FROM events WHERE id = $1 RETURNING *`,
-//     [id],
-//   );
+    const updated = await client.query(
+      `UPDATE bookings
+       SET status = 'cancelled', updated_at = NOW()
+       WHERE id = $1
+       RETURNING *`,
+      [id]
+    );
 
-//   return result;
-// };
+    await client.query(
+      `UPDATE events
+       SET available_seats = available_seats + $1,
+           updated_at = NOW()
+       WHERE id = $2`,
+      [booking.tickets_booked, booking.event_id]
+    );
+
+    await client.query("COMMIT");
+    return updated; 
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+};
 
 export const bookingsService = {
     makeBookingIntoDB,
   getBookingsByUserFromDB,
-//   cancelBookingFromDB
+  cancelBookingFromDB
 };
