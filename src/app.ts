@@ -2,8 +2,8 @@ import express, { type Application, type Request, type Response } from 'express'
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import { authRouter } from './modules/auth/auth.route';
-import { userRouter } from './modules/users/user.route';
 import globalErrorHandler from './middleware/globalErrorHandler';
+import { eventRouter } from './modules/events/events.route';
 const app: Application = express();
 const corsOptions = {
   origin: ['http://localhost:3000'],
@@ -17,7 +17,7 @@ app.use(express.urlencoded({ extended: true }));
 
 
 app.use("/api/v1/auth", authRouter);
-app.use("/api/v1/users", userRouter);
+app.use("/api/v1/events", eventRouter);
 
 
 app.get("/", (req: Request, res: Response) => {
