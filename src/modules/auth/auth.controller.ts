@@ -26,15 +26,6 @@ const registerUser = async (req: Request, res: Response) => {
 const loginUser = async (req: Request, res: Response) => {
   try {
     const result = await authService.logInUserInDB(req.body);
-    // const { refreshToken } = result;
-    // res.cookie("refreshToken", refreshToken, {
-    //   secure: false, // http -> false, https -> true, In production -> true
-    //   httpOnly: true, // preventing XSS attack
-    //   sameSite: "lax", // "none", "strict", "Lax" -> to prevent CSRF (CROSS Site Request Forgery)
-    //   // maxAge: 1d // for how long this cookie will be valid
-    //   path: "/", // root directory
-    //   domain: "localhost", //  example.com
-    // });
     sendResponse(res, {
       statusCode:200,
       success: true,

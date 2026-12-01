@@ -14,7 +14,7 @@ const registerUserInDB = async (payload: signupPayload) => {
         `,
     [name, email, hashPassword, role],
   );
-  return result;
+  return result.rows[0];
 };
 
 const logInUserInDB = async (payload: loginPayload) => {
@@ -37,15 +37,13 @@ const logInUserInDB = async (payload: loginPayload) => {
   if (!passwordMatch) {
     throw new Error("Incorrect ID or Password");
   }
-  if (!user.rows[0].is_active) {
-    throw new Error("User Blocked");
-  }
   const jwtPayload = {
     id: user.rows[0].id,
     name: user.rows[0].name,
     email: user.rows[0].email,
     role: user.rows[0].role,
   };
+
   const accessToken = jwt.sign(jwtPayload, config.JWT_secret_key, {
     expiresIn: "1d",
   });
