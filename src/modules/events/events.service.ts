@@ -192,19 +192,54 @@ const updateEventFromDB = async (
   return result;
 };
 
-// const deleteUserFromDB = async (id:string)=>{
-//         const result = await pool.query(`
-//             DELETE from users
-//             WHERE id = $1
-//             `,[id]);
-//         return result;
-// }
+const deleteUserFromDB = async (id: string, organizerId: number) => {
+
+  const eventResult = await pool.query(
+    `SELECT id, organizer_id FROM events WHERE id = $1`,
+    [id],
+  );
+
+  if (eventResult.rows.length === 0) {
+    throw Object.assign(new Error("Event not found"), {
+      statusCode: 404,
+    });
+  }
+
+
+  if (Number(eventResult.rows[0].organizer_id) !== Number(organizerId)) {
+    throw Object.assign(new Error("You are not the owner of this event"), {
+      statusCode: 403,
+    });
+  }
+
+ 
+  const bookingResult = await pool.query(
+    `SELECT id FROM bookings
+     WHERE event_id = $1 AND status = 'confirmed'
+     LIMIT 1`,
+    [id],
+  );
+
+  if (bookingResult.rows.length > 0) {
+    throw Object.assign(
+      new Error("Cannot delete event because it has confirmed bookings"),
+      { statusCode: 400 },
+    );
+  }
+
+
+  const result = await pool.query(
+    `DELETE FROM events WHERE id = $1 RETURNING *`,
+    [id],
+  );
+
+  return result;
+};
 
 export const eventService = {
   createEventIntoDB,
   getAllEventsFromDB,
   getSingleEventFromDB,
   updateEventFromDB,
-  //     deleteUserFromDB
-  //
+  deleteUserFromDB
 };

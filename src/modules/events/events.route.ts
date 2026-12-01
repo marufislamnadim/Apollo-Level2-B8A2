@@ -14,7 +14,7 @@ router.post('/', auth(USER_ROLES.organizer), eventController.createEvent);
 router.get('/', eventController.getAllEvents); 
 router.get('/:id', eventController.getSingleEvent);
 router.patch('/:id', auth(USER_ROLES.organizer), eventController.updateEvent);
+router.delete('/:id', auth(USER_ROLES.organizer), eventController.deleteEvent)
 // GET all user
-// router.delete('/:id', eventController.deleteUser)
 
 export const eventRouter = router;

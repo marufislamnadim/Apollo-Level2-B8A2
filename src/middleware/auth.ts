@@ -9,17 +9,7 @@ import type { Role } from "../types/userTypes";
 const auth = (...roles: Role[]) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
-      // 1- check if the token exist
-      // 2- verfiy token
-      // 3- check if user exist
-      // 4- check if user is active
-      // const token = req.headers.authorization;
-      // if (!token) {
-      //   return res.status(401).json({
-      //     success: false,
-      //     message: "Invalid / missing token",
-      //   });
-      // }
+
       const authHeader = req.headers.authorization;
 
 if (!authHeader) {
@@ -38,7 +28,7 @@ const token = authHeader.startsWith("Bearer ")
         config.JWT_secret_key,
       ) as JwtPayload;
 
-      console.log("decoded : ",decode)
+      console.log("Inside auth.ts decoded : ",decode)
       const user = await pool.query(
         `
       SELECT * FROM users WHERE id=$1`,

@@ -109,35 +109,36 @@ const updateEvent = async (req: Request, res: Response) => {
 };
 
 
-// const deleteUser =  async (req:Request, res: Response)=>{
-//     try {
-//         const {id}= req.params;
-//         const result = await userService.deleteUserFromDB(id as string);
-//         if(result.rowCount ===0){
-//             res.status(404).json({
-//             success:true,
-//             message:"User not found",
-//          })
-//         }
+const deleteEvent =  async (req:Request, res: Response)=>{
+    try {
+        const {id}= req.params;
+        const result = await eventService.deleteUserFromDB(id as string, Number(req.user?.id));
+        if(result.rowCount ===0){
+            return  res.status(404).json({
+            success:true,
+            message:"Event not found",
+         })
+        }
 
-//         res.status(202).json({
-//             success:true,
-//             message:"User DELETED successfully",
-//         })
+        res.status(202).json({
+            success:true,
+            message:"Event DELETED successfully",
+        })
 
-//     } catch (error:any) {
-//         res.status(503).json({
-//         success:false,
-//         message:error?.message,
-//         error: error,
-//         });
-//     }
-// }
+    } catch (error:any) {
+        const statusCode = error.statusCode || 500;
+        res.status(statusCode).json({
+        success:false,
+        message:error?.message ,
+        error: error,
+        });
+    }
+}
 
 export const eventController = {
   createEvent,
   getAllEvents,
   getSingleEvent,
   updateEvent,
-  // deleteUser
+  deleteEvent
 };
