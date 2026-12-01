@@ -6,6 +6,18 @@ import type { loginPayload, signupPayload } from "./auth.interface";
 
 const registerUserInDB = async (payload: signupPayload) => {
   const { name, email, password, role } = payload;
+  const user = await pool.query(
+    `
+        SELECT * FROM users WHERE email=$1
+        `,
+    [email],
+  );
+
+  if (user.rowCount === 1) {
+    const error: any = new Error("Email already registered");
+    error.statusCode = 409;
+    throw error;
+  }
   const hashPassword = await bcrypt.hash(password, 8);
   const result = await pool.query(
     `
@@ -18,11 +30,6 @@ const registerUserInDB = async (payload: signupPayload) => {
 };
 
 const logInUserInDB = async (payload: loginPayload) => {
-  // 1- check if user exist
-  // 2- check if password matched
-  // 3- check the user status
-  // 4- then genarate token
-
   const { email, password } = payload;
   const user = await pool.query(
     `
@@ -31,11 +38,15 @@ const logInUserInDB = async (payload: loginPayload) => {
     [email],
   );
   if (user.rowCount === 0) {
-    throw new Error("invalid credential");
+    const error: any = new Error("Invalid email or password");
+    error.statusCode = 401;
+    throw error;
   }
   const passwordMatch = await bcrypt.compare(password, user.rows[0].password);
   if (!passwordMatch) {
-    throw new Error("Incorrect ID or Password");
+    const error: any = new Error("Invalid email or password");
+    error.statusCode = 401;
+    throw error;
   }
   const jwtPayload = {
     id: user.rows[0].id,

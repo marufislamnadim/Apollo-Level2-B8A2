@@ -8,17 +8,19 @@ const registerUser = async (req: Request, res: Response) => {
 
     const result = await authService.registerUserInDB(req.body);
     sendResponse(res, {
-      statusCode:200,
+      statusCode:201,
       success: true,
       message: "User registration successfull",
       data: result,
     })
     } catch (error:any) {
-        res.status(501).json({
-        success:false,
-        message:error?.message,
-        error: error,
-        });
+        const statusCode = error.statusCode || 400;
+
+    res.status(statusCode).json({
+      success: false,
+      message: error.message || "Validation failure",
+      error: error.message,
+    });
     }
 };
 
@@ -33,14 +35,15 @@ const loginUser = async (req: Request, res: Response) => {
       data: result,
     })
 
-  } catch (error: any) {
-    sendResponse(res, {
-      statusCode:501,
+  } catch (error:any) {
+        const statusCode = error.statusCode || 400;
+
+    res.status(statusCode).json({
       success: false,
-      message: error?.message,
-      error: error,
-    })
-  }
+      message: error.message || "Validation failure",
+      error: error.message,
+    });
+    }
 };
 
 
