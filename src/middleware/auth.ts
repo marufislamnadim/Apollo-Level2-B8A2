@@ -4,31 +4,27 @@ import config from "../config/env";
 import { pool } from "../config/db";
 import type { Role } from "../types/userTypes";
 
-
-
 const auth = (...roles: Role[]) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
-
       const authHeader = req.headers.authorization;
 
-if (!authHeader) {
-  return res.status(401).json({
-    success: false,
-    message: "Invalid / missing token",
-  });
-}
+      if (!authHeader) {
+        return res.status(401).json({
+          success: false,
+          message: "Invalid / missing token",
+        });
+      }
 
-const token = authHeader.startsWith("Bearer ")
-  ? authHeader.split(" ")[1]
-  : authHeader;
+      const token = authHeader.startsWith("Bearer ")
+        ? authHeader.split(" ")[1]
+        : authHeader;
 
       const decode = jwt.verify(
         token as string,
         config.JWT_secret_key,
       ) as JwtPayload;
 
-      console.log("Inside auth.ts decoded : ",decode)
       const user = await pool.query(
         `
       SELECT * FROM users WHERE id=$1`,

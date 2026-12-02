@@ -1,4 +1,4 @@
-# 🎟️ EventHive – Event & Ticket Booking Platform
+# EventHive – Event & Ticket Booking Platform
 
 A scalable, modular backend platform for managing community events, ticket reservations with seat-count inventory, and role-based event organization.
 
@@ -6,18 +6,18 @@ Built with **Node.js, Express 5, TypeScript (strict mode) and PostgreSQL** using
 
 ---
 
-## 🔗 Important Links
+## Important Links
 
 | Resource | Link |
 |---|---|
-| 🌐 Live Site (API Base) | [Live Site URL](live-site-url) |
-| 💻 GitHub Repository | [Apollo-Level2-B8A2](https://github.com/marufislamnadim/Apollo-Level2-B8A2.git) |
-| 🎥 Interview Video 1 | [Video URL 1](video-url-1) |
-| 🎥 Interview Video 2 | [Video URL 2](video-url-2) |
+|  Live Site (API Base) | [Live Site URL](https://apollo-level2-b8-a2.vercel.app/) |
+|  GitHub Repository | [Apollo-Level2-B8A2](https://github.com/marufislamnadim/Apollo-Level2-B8A2.git) |
+|  Interview Video 1 | [Video URL 1](video-url-1) |
+|  Interview Video 2 | [Video URL 2](video-url-2) |
 
 ---
 
-## 📑 Table of Contents
+##  Table of Contents
 
 1. [Features](#-features)
 2. [Tech Stack](#-tech-stack)
@@ -28,54 +28,48 @@ Built with **Node.js, Express 5, TypeScript (strict mode) and PostgreSQL** using
 7. [Environment Variables](#-environment-variables)
 8. [API Documentation](#-api-documentation)
 9. [Response Format & Status Codes](#-response-format--status-codes)
-10. [Business Rules Summary](#-business-rules-summary)
-11. [Security](#-security)
-12. [Deployment](#-deployment)
-13. [Technical Interview Videos](#-technical-interview-videos)
-14. [Author](#-author)
+10. [Author](#-author)
 
 ---
 
-## ✨ Features
+##  Features
 
-### 👤 Attendee
+###  Attendee
 - Register and log in
 - Browse and search all events (all events are publicly visible)
 - Book tickets with automatic seat validation and price calculation
 - View own booking history
 - Cancel own bookings (seats are returned to the event)
 
-### 🎤 Organizer
+###  Organizer
 - Everything an attendee can do, **except** booking tickets for their own events (rejected with `403`)
 - Create, update and delete their own events
 - Automatic seat recalculation when `total_seats` changes
 
-### ⚙️ Platform
+###  Access Control Features
 - JWT-based stateless authentication (`Authorization: Bearer <token>` or `Authorization: <token>`)
 - Role-based access control (RBAC)
-- Seat-count inventory with database-level integrity checks
-- Case-insensitive event search (`ILIKE` on title and description)
 
 ---
 
-## 🛠 Tech Stack
+##  Tech Stack
 
 | Technology | Usage |
 |---|---|
-| Node.js (LTS 22.x / 24.x) | Runtime |
+| Node.js (LTS 26.3) | Runtime |
 | TypeScript (`strict: true`) | Type-safe codebase |
-| Express.js 5.x | Web framework |
+| Express.js 5.3 | Web framework |
 | PostgreSQL + `pg` (Pool) | Relational database, raw SQL, no ORM |
-| bcrypt | Password hashing |
+| bcryptjs | Password hashing |
 | jsonwebtoken | JWT generation and verification |
-| NeonDB / Supabase / Aiven | Hosted PostgreSQL |
-| Vercel / Render / Railway | Backend hosting |
+| NeonDB | Hosted PostgreSQL |
+| Vercel | Backend hosting |
 
 ---
 
-## 🏗 Architecture
+##  Architecture
 
-The project follows a **feature-based (modular), layered architecture**:
+The project follows a **feature-based, modular layered architecture**:
 
 ```text
 Request → Route → Middleware (auth / role) → Controller → Service → Database (pg Pool)
@@ -86,11 +80,11 @@ Request → Route → Middleware (auth / role) → Controller → Service → Da
 | Route | Maps endpoint + HTTP method to a controller, attaches auth/role middleware |
 | Controller | Reads the request, calls the service, sends the response |
 | Service | Business logic, validation rules and parameterized SQL queries |
-| Middleware | JWT verification, role checks, error handling |
+| Middleware | JWT verification, role checks |
 
 ---
 
-## 📂 Folder Structure
+##  Folder Structure
 
 ```text
 ├── README.md
@@ -116,7 +110,7 @@ Each module (`auth`, `event`, `booking`) contains its own route, controller, ser
 
 ---
 
-## 🗄 Database Schema
+##  Database Schema
 
 Tables are created automatically on server start (`initDB`), with `CHECK`, `UNIQUE`, `NOT NULL` and foreign key constraints enforced at the database level.
 
@@ -161,26 +155,14 @@ CREATE TABLE IF NOT EXISTS bookings (
 );
 ```
 
-**Relationships**
-
-- `users (1) ──< (N) events` via `events.organizer_id`
-- `users (1) ──< (N) bookings` via `bookings.attendee_id`
-- `events (1) ──< (N) bookings` via `bookings.event_id`
-
-**Notes**
-
-- Events with `confirmed` bookings cannot be deleted. Remaining `cancelled` bookings are removed together with the event (cascade delete).
-- `updated_at` is refreshed on every event update, booking cancellation and seat change.
-- `total_price` is calculated as `tickets_booked * event.price`.
-
 ---
 
-## 🚀 Getting Started
+##  Getting Started
 
 ### Prerequisites
 
 - Node.js LTS (22.x or 24.x)
-- PostgreSQL (local, or a hosted database such as NeonDB / Supabase / Aiven)
+- PostgreSQL (local, or a hosted database such as NeonDB)
 - npm
 
 ### Installation
@@ -220,33 +202,20 @@ The server starts on `http://localhost:<PORT>`. Database tables are created auto
 Create a `.env` file in the project root (a ready-made `.env.example` is included):
 
 ```env
-# Server
 PORT=5000
-
-# PostgreSQL connection string
-DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DATABASE_NAME?sslmode=require
-
-# JWT
+DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DATABASE_NAME?sslmode=false
 JWT_SECRET=your_super_secret_key
-JWT_EXPIRES_IN=7d
 ```
-
-| Variable | Description |
-|---|---|
-| `PORT` | Port the server listens on |
-| `DATABASE_URL` | PostgreSQL connection string |
-| `JWT_SECRET` | Secret used to sign and verify JWTs |
-| `JWT_EXPIRES_IN` | Token lifetime (e.g. `7d`) |
 
 ---
 
-## 📡 API Documentation
+##  API Documentation
 
 **Base URL**
 
 ```text
-Local: http://localhost:5000/api/v1
-Live:  LIVE_SITE_URL/api/v1
+Local: http://localhost:3000/api/v1
+Live:  https://apollo-level2-b8-a2.vercel.app/api/v1
 ```
 
 **Authentication header** (protected endpoints). Both formats are accepted:
@@ -254,12 +223,6 @@ Live:  LIVE_SITE_URL/api/v1
 ```text
 Authorization: Bearer <JWT_TOKEN>
 Authorization: <JWT_TOKEN>
-```
-
-**JWT payload**
-
-```json
-{ "id": 1, "role": "organizer" }
 ```
 
 ### Endpoint Overview
@@ -274,7 +237,7 @@ Authorization: <JWT_TOKEN>
 | 6 | PATCH | `/api/v1/events/:id` | Organizer (owner) |
 | 7 | DELETE | `/api/v1/events/:id` | Organizer (owner) |
 | 8 | POST | `/api/v1/bookings` | Attendee / Organizer |
-| 9 | GET | `/api/v1/bookings` | Any authenticated user |
+| 9 | GET | `/api/v1/bookings` | Any Booking owner |
 | 10 | PATCH | `/api/v1/bookings/:id/cancel` | Booking owner |
 
 ---
@@ -348,7 +311,7 @@ Authorization: <JWT_TOKEN>
 
 ---
 
-### 🔹 Events
+###  Events
 
 #### 3. Create Event
 
@@ -389,9 +352,6 @@ Authorization: <JWT_TOKEN>
 }
 ```
 
-- `organizer_id` is taken from the verified JWT (`req.user.id`), never from the request body.
-- `available_seats` is initialized equal to `total_seats`.
-
 **Errors:** `400` validation failure · `401` missing/invalid token · `403` caller is not an organizer
 
 #### 4. Get All Events (with optional search)
@@ -423,8 +383,6 @@ Authorization: <JWT_TOKEN>
 }
 ```
 
-- `search` is a case-insensitive partial match (`ILIKE`) on `title` or `description`.
-- Without `search`, all events are returned newest first (`created_at DESC`).
 - An empty result returns `200` with `"data": []`.
 
 #### 5. Get Single Event
@@ -497,18 +455,6 @@ Updatable fields: `title`, `description`, `category`, `date`, `location`, `total
 }
 ```
 
-**Seat adjustment rule**
-
-```text
-sold = SUM(tickets_booked) of bookings with status 'confirmed'
-available_seats = new_total_seats - sold
-```
-
-- Example: 50 seats with 10 sold, updating `total_seats` to 60 gives `available_seats = 50`.
-- If `total_seats` is not in the request, `available_seats` stays unchanged.
-- If the new total is lower than the tickets already sold, the request is rejected with `400`.
-- Changing `price` affects only future bookings. Existing bookings keep their original `total_price`.
-
 **Errors:** `400` validation failure / empty body / `total_seats` below tickets sold · `401` · `403` not the owner · `404` event not found
 
 #### 7. Delete Event
@@ -524,7 +470,6 @@ available_seats = new_total_seats - sold
   "data": null
 }
 ```
-
 - If the event has any booking with status `confirmed`, deletion is blocked with `400` to preserve booking history.
 - Otherwise the event is deleted, and its remaining `cancelled` bookings are removed with it (cascade).
 
@@ -643,89 +588,7 @@ available_seats = new_total_seats - sold
 
 ---
 
-## 🚨 Response Format & Status Codes
-
-**Success**
-
-```json
-{
-  "success": true,
-  "message": "Operation description",
-  "data": {}
-}
-```
-
-**Error**
-
-```json
-{
-  "success": false,
-  "message": "Validation Error",
-  "errors": [{ "field": "tickets_booked", "message": "Must be at least 1" }]
-}
-```
-
-Business-rule failures (for example, sold out or deletion blocked) return a clear message such as `"Insufficient available seats for this event"`; the `errors` array is optional for them. Stack traces and raw SQL errors are never exposed.
-
-| Code | Meaning |
-|---|---|
-| `200` | Successful GET, PATCH, DELETE |
-| `201` | Resource created (POST) |
-| `400` | Validation failure, invalid input, insufficient seats, event already passed, `total_seats` below tickets sold, deletion blocked by confirmed bookings |
-| `401` | Missing, malformed, expired or invalid JWT |
-| `403` | Wrong role, organizer booking own event, or accessing another user's resource |
-| `404` | Event, booking or user not found |
-| `409` | Duplicate email, or booking already cancelled |
-| `500` | Unexpected server or database failure |
-
----
-
-## 📋 Business Rules Summary
-
-| Area | Rule |
-|---|---|
-| Role check order | For `:id` endpoints: resource exists (`404`) first, then ownership/permission (`403`) |
-| Booking | Organizers cannot book their own events (`403`); past events cannot be booked (`400`) |
-| Pricing | `total_price = tickets_booked * event.price`, frozen at booking time |
-| Cancellation | Only the booking owner can cancel; seats are returned to the event; not allowed after the event date |
-| Update event | `available_seats = new_total_seats - confirmed tickets sold`, never negative |
-| Delete event | Blocked while confirmed bookings exist |
-| Timestamps | `updated_at` refreshed on every update, cancellation and seat change |
-
----
-
-## 🔒 Security
-
-- **Parameterized queries** (`pool.query(text, [$1, $2])`) for every database operation. User input is never concatenated into SQL.
-- **bcrypt** password hashing; the password is never returned in any response.
-- **JWT** verification in auth middleware, with the decoded `{ id, role }` attached to `req.user` (type-extended for strict TypeScript).
-- **RBAC** middleware restricting routes by role.
-- **Database-level constraints** (`CHECK`, `UNIQUE`, `NOT NULL`, foreign keys) in addition to application checks.
-- Same error message for wrong email and wrong password on login.
-
----
-
-## ☁️ Deployment
-
-| Component | Platform |
-|---|---|
-| Backend | Vercel / Render / Railway — [Live Site URL](live-site-url) |
-| Database | NeonDB / Supabase / Aiven (PostgreSQL) |
-
-Set `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN` and `PORT` in the hosting platform's environment settings before deploying.
-
----
-
-## 🎥 Technical Interview Videos
-
-| Video | Question Answered | Link |
-|---|---|---|
-| Video 1 | _(write the question you answered)_ | [Video URL 1](video-url-1) |
-| Video 2 | _(write the question you answered)_ | [Video URL 2](video-url-2) |
-
----
-
-## 👨‍💻 Author
+##  Author
 
 **Md Maruf Islam**
 GitHub: [marufislamnadim](https://github.com/marufislamnadim)

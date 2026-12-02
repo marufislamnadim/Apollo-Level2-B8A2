@@ -1,7 +1,6 @@
 import type { Request, Response } from "express";
 import { bookingsService } from "./bookings.service";
 
-
 const makeBooking = async (req: Request, res: Response) => {
   try {
     if (!req.user) {
@@ -21,7 +20,6 @@ const makeBooking = async (req: Request, res: Response) => {
       message: "Tickets booked successfully",
       data: result.rows[0],
     });
-
   } catch (error: any) {
     return res.status(error.statusCode || 500).json({
       success: false,
@@ -40,7 +38,7 @@ const getBookingsByUser = async (req: Request, res: Response) => {
     }
 
     const result = await bookingsService.getBookingsByUserFromDB(
-      Number(req.user.id)
+      Number(req.user.id),
     );
 
     return res.status(200).json({
@@ -48,7 +46,6 @@ const getBookingsByUser = async (req: Request, res: Response) => {
       message: "Bookings retrieved successfully",
       data: result,
     });
-
   } catch (error: any) {
     return res.status(500).json({
       success: false,
@@ -56,7 +53,6 @@ const getBookingsByUser = async (req: Request, res: Response) => {
     });
   }
 };
-
 
 const cancelBooking = async (req: Request, res: Response) => {
   try {
@@ -71,7 +67,7 @@ const cancelBooking = async (req: Request, res: Response) => {
 
     const result = await bookingsService.cancelBookingFromDB(
       id as string,
-      Number(req.user.id)
+      Number(req.user.id),
     );
 
     return res.status(200).json({
@@ -79,7 +75,6 @@ const cancelBooking = async (req: Request, res: Response) => {
       message: "Booking cancelled successfully",
       data: result.rows[0],
     });
-
   } catch (error: any) {
     return res.status(error.statusCode || 500).json({
       success: false,
@@ -87,7 +82,6 @@ const cancelBooking = async (req: Request, res: Response) => {
     });
   }
 };
-
 
 export const bookingsController = {
   makeBooking,

@@ -4,8 +4,10 @@ import config from "./env";
 export const pool = new Pool({
   connectionString: config.connectionString,
 });
+
 export const initDB = async () => {
   try {
+    
     await pool.query(`
       CREATE TABLE IF NOT EXISTS users (
         id SERIAL PRIMARY KEY, 
@@ -17,6 +19,7 @@ export const initDB = async () => {
         updated_at TIMESTAMP DEFAULT NOW()
         )
     `);
+
     await pool.query(`
       CREATE TABLE IF NOT EXISTS events (
       id SERIAL PRIMARY KEY,
@@ -33,6 +36,7 @@ export const initDB = async () => {
       updated_at TIMESTAMP DEFAULT NOW()
       ) 
       `);
+
     await pool.query(`
       CREATE TABLE IF NOT EXISTS bookings (
       id SERIAL PRIMARY KEY,

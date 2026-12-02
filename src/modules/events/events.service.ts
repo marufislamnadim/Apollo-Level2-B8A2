@@ -1,5 +1,5 @@
 import { pool } from "../../config/db";
-import modifiedDate from "../../types/dateModifier";
+import modifiedDate from "../../utils/dateModifier";
 import type {
   InputPayload,
   UpdateEventData,
@@ -40,8 +40,8 @@ const createEventIntoDB = async (
 
 const getAllEventsFromDB = async () => {
   const result = await pool.query(`
-            SELECT * FROM events; 
-            `);
+    SELECT * FROM events; 
+    `);
   return result;
 };
 
@@ -63,7 +63,7 @@ const getSingleEventFromDB = async (id: string) => {
   );
 
   const organizer = organizerResult.rows[0];
-  //   console.log(organizer)
+
   const eventWithOrganizer = {
     id: event.id,
     title: event.title,
@@ -79,7 +79,6 @@ const getSingleEventFromDB = async (id: string) => {
     created_at: event.created_at,
     updated_at: event.updated_at,
   };
-  console.log(eventWithOrganizer);
 
   return [eventWithOrganizer];
 };
@@ -89,10 +88,8 @@ const updateEventFromDB = async (
   id: string,
   organizerId: number,
 ) => {
-  // Step 1: Create a copy of the payload
   const updateData: UpdateEventData = { ...payload };
 
-  // Step 2: Check whether the event exists
   const eventResult = await pool.query(
     `SELECT id, organizer_id FROM events WHERE id = $1`,
     [id],
@@ -104,14 +101,12 @@ const updateEventFromDB = async (
     });
   }
 
-  // Step 3: Check event ownership
   if (Number(eventResult.rows[0].organizer_id) !== Number(organizerId)) {
     throw Object.assign(new Error("You are not the owner of this event"), {
       statusCode: 403,
     });
   }
 
-  // Step 4: Validate request body
   const allowedFields: (keyof UpdatePayload)[] = [
     "title",
     "description",
@@ -140,7 +135,6 @@ const updateEventFromDB = async (
     });
   }
 
-  // Step 5: Handle seat adjustment
   if (updateData.total_seats !== undefined) {
     if (
       !Number.isInteger(updateData.total_seats) ||
@@ -174,7 +168,7 @@ const updateEventFromDB = async (
   if (updateData.date !== undefined) {
     updateData.date = modifiedDate(updateData.date);
   }
-  // Step 6: Build dynamic UPDATE query
+
   const updateFields = Object.keys(updateData);
 
   const setClause = updateFields
