@@ -12,8 +12,7 @@ Built with **Node.js, Express 5, TypeScript (strict mode) and PostgreSQL** using
 |---|---|
 |  Live Site (API Base) | [Live Site URL](https://apollo-level2-b8-a2.vercel.app/) |
 |  GitHub Repository | [Apollo-Level2-B8A2](https://github.com/marufislamnadim/Apollo-Level2-B8A2.git) |
-|  Interview Video 1 | [Video URL 1](video-url-1) |
-|  Interview Video 2 | [Video URL 2](video-url-2) |
+|  Interview Video | [Video URL](https://drive.google.com/file/d/1-RWoT9QNZTn1mY5pv0gMyi6EOpuSFjJZ/view?usp=sharing) |
 
 ---
 
