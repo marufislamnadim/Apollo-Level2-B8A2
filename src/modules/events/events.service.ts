@@ -188,7 +188,7 @@ const updateEventFromDB = async (
   return result;
 };
 
-const deleteUserFromDB = async (id: string, organizerId: number) => {
+const deleteEventFromDB = async (id: string, organizerId: number) => {
   const eventResult = await pool.query(
     `SELECT id, organizer_id FROM events WHERE id = $1`,
     [id],
@@ -233,5 +233,5 @@ export const eventService = {
   getAllEventsFromDB,
   getSingleEventFromDB,
   updateEventFromDB,
-  deleteUserFromDB,
+  deleteEventFromDB,
 };

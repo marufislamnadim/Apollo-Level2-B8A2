@@ -232,7 +232,6 @@ var auth = (...roles) => {
         token,
         env_default.JWT_secret_key
       );
-      console.log("Inside auth.ts decoded : ", decode);
       const user = await pool.query(
         `
       SELECT * FROM users WHERE id=$1`,
@@ -265,7 +264,7 @@ var USER_ROLES = {
   organizer: "organizer"
 };
 
-// src/types/dateModifier.ts
+// src/utils/dateModifier.ts
 var modifiedDate = (input) => {
   const bad = () => Object.assign(new Error("Invalid date. Use YYYY-MM-DD or DD-MM-YYYY"), {
     statusCode: 400
@@ -321,8 +320,8 @@ var createEventIntoDB = async (payLoad, organizerId) => {
 };
 var getAllEventsFromDB = async () => {
   const result = await pool.query(`
-            SELECT * FROM events; 
-            `);
+    SELECT * FROM events; 
+    `);
   return result;
 };
 var getSingleEventFromDB = async (id) => {
@@ -354,7 +353,6 @@ var getSingleEventFromDB = async (id) => {
     created_at: event.created_at,
     updated_at: event.updated_at
   };
-  console.log(eventWithOrganizer);
   return [eventWithOrganizer];
 };
 var updateEventFromDB = async (payload, id, organizerId) => {
@@ -434,7 +432,7 @@ var updateEventFromDB = async (payload, id, organizerId) => {
   );
   return result;
 };
-var deleteUserFromDB = async (id, organizerId) => {
+var deleteEventFromDB = async (id, organizerId) => {
   const eventResult = await pool.query(
     `SELECT id, organizer_id FROM events WHERE id = $1`,
     [id]
@@ -472,7 +470,7 @@ var eventService = {
   getAllEventsFromDB,
   getSingleEventFromDB,
   updateEventFromDB,
-  deleteUserFromDB
+  deleteEventFromDB
 };
 
 // src/modules/events/events.controller.ts
@@ -484,10 +482,7 @@ var createEvent = async (req, res) => {
         message: "Unauthorized"
       });
     }
-    const result = await eventService.createEventIntoDB(
-      req.body,
-      req.user.id
-    );
+    const result = await eventService.createEventIntoDB(req.body, req.user.id);
     res.status(201).json({
       success: true,
       message: "Events created successfully",
@@ -570,16 +565,14 @@ var updateEvent = async (req, res) => {
 var deleteEvent = async (req, res) => {
   try {
     const { id } = req.params;
-    const result = await eventService.deleteUserFromDB(id, Number(req.user?.id));
-    if (result.rowCount === 0) {
-      return res.status(404).json({
-        success: true,
-        message: "Event not found"
-      });
-    }
+    const result = await eventService.deleteEventFromDB(
+      id,
+      Number(req.user?.id)
+    );
     res.status(202).json({
       success: true,
-      message: "Event DELETED successfully"
+      message: "Event DELETED successfully",
+      data: null
     });
   } catch (error) {
     const statusCode = error.statusCode || 500;
@@ -613,10 +606,9 @@ import { Router as Router3 } from "express";
 // src/modules/bookings/bookings.service.ts
 var makeBookingIntoDB = async (payLoad, requisterId) => {
   const { event_id, tickets_booked } = payLoad;
-  const findEvent = await pool.query(
-    `SELECT * FROM events WHERE id = $1`,
-    [event_id]
-  );
+  const findEvent = await pool.query(`SELECT * FROM events WHERE id = $1`, [
+    event_id
+  ]);
   if (findEvent.rows.length === 0) {
     throw Object.assign(new Error("Event not found"), {
       statusCode: 404
@@ -713,10 +705,7 @@ var cancelBookingFromDB = async (id, requesterId) => {
       );
     }
     if (booking.status === "cancelled") {
-      throw Object.assign(
-        new Error("Conflict"),
-        { statusCode: 409 }
-      );
+      throw Object.assign(new Error("Conflict"), { statusCode: 409 });
     }
     if (booking.has_passed) {
       throw Object.assign(
@@ -734,7 +723,7 @@ var cancelBookingFromDB = async (id, requesterId) => {
     await client.query(
       `UPDATE events
        SET available_seats = available_seats + $1,
-           updated_at = NOW()
+       updated_at = NOW()
        WHERE id = $2`,
       [booking.tickets_booked, booking.event_id]
     );

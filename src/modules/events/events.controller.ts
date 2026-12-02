@@ -101,20 +101,15 @@ const updateEvent = async (req: Request, res: Response) => {
 const deleteEvent = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const result = await eventService.deleteUserFromDB(
+    const result = await eventService.deleteEventFromDB(
       id as string,
       Number(req.user?.id),
     );
-    if (result.rowCount === 0) {
-      return res.status(404).json({
-        success: true,
-        message: "Event not found",
-      });
-    }
 
     res.status(202).json({
       success: true,
       message: "Event DELETED successfully",
+      data: null,
     });
   } catch (error: any) {
     const statusCode = error.statusCode || 500;
